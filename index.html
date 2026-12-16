@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의료와 법률 기말 반복 퀴즈</title>
+<meta name="claude:search" content="의료와 법률 기말고사 범위(디지털 헬스케어, 생명의 시작과 끝, 응급의료, 감염병, 정신건강)를 OX와 4지선다로 반복 학습하는 퀴즈. 틀린 문제는 몇 문제 뒤에 다시 나오고, 맞힌 문제는 점점 간격을 두고 복습하는 간격 반복 방식이다. 깨끗한 흰 바탕에 짙은 녹색 상단 띠, 큰 선택 버튼. 안키, 듀오링고 같은 플래시카드 학습기.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111714);--ink:light-dark(#18201c,#e9efeb);--soft:light-dark(#5b6660,#a6b3ab);
+--line:light-dark(#e2e7e4,#2a3530);--card:light-dark(#f5f8f6,#18211d);
+--g:#1f5c4a;--g2:light-dark(#d9ebe3,#1d3a30);--ok:light-dark(#1f7a55,#5fd3a0);--okbg:light-dark(#e3f4ec,#173a2b);
+--bad:light-dark(#c2410c,#ff8a5c);--badbg:light-dark(#fdeee6,#3a2017)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #7fc8aa;outline-offset:2px}
+header{background:var(--g);color:#fff;padding:22px 16px 26px}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header .w{padding:0}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:#cfe6dc;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.1);padding:10px 12px;border-radius:10px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:#cfe6dc}
+main{padding:20px 0 48px}
+h2{font-size:18px;margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:132px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .m{background:var(--ok)}.bar .l{background:#8fc7b2}.bar .bd{background:var(--bad)}
+.row small{color:var(--soft);text-align:right}
+.legend{font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.go{display:block;width:100%;background:var(--g);color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:22px;min-height:56px}
+.go:disabled{opacity:.45;cursor:default}
+.sub{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ghost{flex:1;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:48px;font-size:15px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+/* quiz */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.x{background:none;border:0;font-size:26px;line-height:1;padding:8px;min-width:44px;min-height:44px;color:var(--soft)}
+.prog{flex:1;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.tag{font-size:13px;color:var(--g);font-weight:700;background:var(--g2);display:inline-block;padding:3px 10px;border-radius:6px;margin-bottom:10px}
+:root[data-theme=dark] .tag{color:#9fdcc2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#9fdcc2}}
+.q{font-size:clamp(19px,3.4vw,23px);line-height:1.5;font-weight:700;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opts.ox{grid-template-columns:1fr 1fr}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px 16px;min-height:56px;font-size:16px;line-height:1.5}
+.opts.ox .opt{justify-content:center;font-size:34px;font-weight:800;padding:18px}
+.opt .k{flex:none;width:26px;height:26px;border:1.5px solid var(--line);border-radius:6px;font-size:13px;display:grid;place-items:center;color:var(--soft);margin-top:1px}
+.opts.ox .opt .k{display:none}
+.opt:hover:not(:disabled){border-color:#9cc9b6}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{position:sticky;bottom:0;margin-top:20px;padding:16px;border-radius:14px;display:none}
+.fb.on{display:block}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb h3{margin:0 0 4px;font-size:18px}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:0 0 12px;font-size:15px}
+.fb button{width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;color:#fff;min-height:52px}
+.fb.ok button{background:var(--ok)}.fb.bad button{background:var(--bad)}
+:root[data-theme=dark] .fb button{color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fb button{color:#111}}
+.again{font-size:13px;color:var(--bad);font-weight:700;margin-left:8px}
+.done{text-align:center;padding:30px 0}
+.done b{font-size:56px;display:block;line-height:1.1;color:var(--g)}
+:root[data-theme=dark] .done b{color:#9fdcc2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .done b{color:#9fdcc2}}
+.miss{text-align:left;margin-top:20px}
+.miss li{margin-bottom:8px;font-size:15px}
+.confirm{display:none;background:var(--badbg);border-radius:12px;padding:14px;margin-top:10px;font-size:15px}
+.confirm.on{display:block}
+.confirm button{border:0;border-radius:10px;padding:10px 16px;min-height:44px;margin:8px 8px 0 0;background:var(--bad);color:#fff}
+.confirm button+button{background:var(--line);color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(max-width:520px){.row{grid-template-columns:92px minmax(0,1fr) 54px}.opts.ox .opt{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>의료와 법률 기말 반복 퀴즈</h1>
+  <p>틀린 문제는 몇 문제 뒤에 다시, 맞힌 문제는 간격을 늘려 복습합니다.</p>
+  <div class="stats">
+    <div class="stat"><b id="sNew">0</b><span>안 푼 문제</span></div>
+    <div class="stat"><b id="sDue">0</b><span>지금 복습할 문제</span></div>
+    <div class="stat"><b id="sDone">0</b><span>익힌 문제</span></div>
+  </div>
+</div></header>
+
+<main class="w">
+<section id="home">
+  <h2>범위</h2>
+  <div class="chips" id="weeks"></div>
+  <h2>방식</h2>
+  <div class="chips" id="modes"></div>
+  <button class="go" id="start">시작하기</button>
+  <div class="sub">
+    <button class="ghost" id="reset">기록 초기화</button>
+  </div>
+  <div class="confirm" id="conf">모든 풀이 기록을 지울까요? 되돌릴 수 없습니다.<br><button id="yes">지우기</button><button id="no">취소</button></div>
+  <h2>주차별 진도</h2>
+  <div class="rows" id="rows"></div>
+  <div class="legend"><i style="background:var(--ok)"></i>익힘<i style="background:#8fc7b2"></i>공부 중<i style="background:var(--bad)"></i>최근에 틀림</div>
+  <p class="note" id="saveNote">한 번에 12문제씩 나옵니다. 키보드: 1~4로 고르고 Enter로 다음. 기록은 이 브라우저에 자동 저장되고, 창을 닫았다 열면 풀던 곳부터 이어집니다.</p>
+</section>
+
+<section id="quiz" hidden>
+  <div class="top"><button class="x" id="quit" aria-label="그만하기">×</button><div class="prog"><i id="pbar" style="width:0"></i></div></div>
+  <span class="tag" id="qtag"></span><span class="again" id="qagain" hidden>다시 나온 문제</span>
+  <p class="q" id="qtext"></p>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb"><h3 id="fbh"></h3><p id="fbp"></p><button id="next">계속</button></div>
+</section>
+
+<section id="end" hidden>
+  <div class="done"><b id="eScore"></b><p id="eMsg"></p></div>
+  <div class="miss" id="eMiss"></div>
+  <button class="go" id="more">한 세트 더</button>
+  <div class="sub"><button class="ghost" id="home2">처음으로</button></div>
+</section>
+</main>
+
+<script>
+{
+const W={"7":"7주 디지털·AI","10":"10주 생명의 시작","11":"11주 생명의 끝","12":"12주 응급의료","13":"13주 감염병","14":"14주 정신건강","S":"서술형 대비"};
+// [id, week, question, options(정답이 첫 번째), 해설]  options가 "OX"/"XO"면 OX문제(앞 글자가 정답)
+const Q=[
+["o1","7","스마트워치의 걸음 수 기록 기능도 의료기기 허가 대상이다.","X","기준은 사용 목적. 질병의 진단·예방 목적이 아니면 웰니스 제품이다."],
+["o2","7","법률에서 ‘원격의료’는 의사와 의사 사이의 협진을 가리킨다.","O","의사↔환자는 비대면진료. 뉴스 용어와 법 용어가 다르다."],
+["o3","7","비대면진료 플랫폼은 환자에게 특정 병원을 추천할 수 있다.","X","플랫폼은 연결만 한다. 특정 병원·약국·약 유도는 금지."],
+["o4","7","가명처리한 건강정보는 연구 목적이라도 반드시 본인 동의가 필요하다.","X","연구·통계 목적이면 동의 없이 활용 가능. 대신 재식별은 금지."],
+["o5","7","선택 동의 항목을 거부하면 앱은 서비스 제공을 거절할 수 있다.","X","선택 동의 거부를 이유로 서비스를 거절할 수 없다."],
+["o6","7","AI 판독 보조가 틀렸을 때 현재 책임의 기본값은 최종 판단한 의사다.","O","제조사 책임은 불분명하고 AI 오진 판례도 없다."],
+["o7","7","스마트워치 심전도 기능 중 의료기기 허가를 받은 것이 있다.","O","심전도 측정, 불규칙 심장리듬 알림이 허가를 받았다."],
+["o8","7","2026.12.24부터 비대면진료로 처음 보는 의사에게 어떤 약이든 처방받을 수 있다.","X","초진은 같은 지역 등 조건, 약 종류·일수 제한, 마약류 금지."],
+["o9","7","우리나라에서는 AI가 ‘정상’으로 판정하면 의사 확인 없이 결과를 통보할 수 있다.","X","AI는 판독 ‘보조’로만 허가. 의료행위는 의료인만. 유럽 일부는 단독 판독 허용."],
+["o10","10","형법은 규칙적 진통이 시작된 때부터 ‘사람’으로 본다.","O","분만개시설(판례). 민법은 전부노출설."],
+["o11","10","판례에 따르면 어머니는 태아를 대신해 손해배상을 청구할 수 있다.","X","정지조건설: 태아인 동안 권리 없음. 살아서 태어나면 사고 당시로 소급."],
+["o12","10","의료진 과실로 진통 시작 전 태아가 사망하면 업무상과실치사죄가 성립한다.","X","진통 전은 아직 태아. 과실 낙태 처벌 규정도 없어 형사 공백. 민사·조정으로 구제."],
+["o13","10","헌법재판소는 2019년 낙태를 전면 허용해야 한다고 결정했다.","X","‘전면 처벌은 위헌, 기준은 국회가 정하라’는 헌법불합치."],
+["o14","10","2021년 이후에도 임신한 여성의 동의 없는 낙태는 처벌된다.","O","부동의낙태죄는 그대로 유효."],
+["o15","10","출생통보제에서 출생신고 의무는 여전히 부모에게 있다.","O","병원은 출생정보 제출. 미신고면 최고 후 법원 허가로 직권 기록."],
+["o16","10","보호출산을 신청한 산모는 출산 직후부터 철회할 수 없다.","X","출산 후 최소 7일 숙려, 직접 양육으로 철회 가능."],
+["o17","10","대리모 계약에서 정한 대로 의뢰한 여성이 법률상 어머니가 된다.","X","출산한 여성이 어머니. 대리모 계약은 사회질서에 반해 무효."],
+["o18","10","생명윤리법은 냉동배아를 ‘이식’할 때의 동의 절차를 정하고 있다.","X","채취·수정 때의 서면 동의만 규정. 이식 단계는 빈칸."],
+["o19","10","태아는 태어나기 전이라 어떤 권리도 가질 수 없다.","X","손해배상·상속·유증은 출생한 것으로 보고, 인지도 가능. 단 살아서 태어나야."],
+["o20","11","우리 법은 모든 법률관계에서 뇌사를 사망으로 본다.","X","일반 기준은 심폐사. 뇌사는 장기이식법 안에서 적출로 사망한 경우만."],
+["o21","11","본인이 장기기증을 등록했어도 가족이 명시적으로 거부하면 적출할 수 없다.","O","옵트인 + 가족 거부권."],
+["o22","11","지속적 식물상태 환자도 연명의료결정법에 따라 연명의료를 중단할 수 있다.","X","이 법의 대상은 임종과정 환자뿐."],
+["o23","11","연명의료를 중단해도 통증 완화와 물·영양 공급은 계속한다.","O","중단 불가 항목. 중단은 치료 포기가 아니다."],
+["o24","11","사전연명의료의향서는 가족이 대신 작성할 수 있다.","X","본인만 작성, 대리 작성 불가. 19세 이상 누구나."],
+["o25","11","연명의료계획서와 의향서가 모두 있으면 의향서가 우선한다.","X","계획서가 우선한다(병을 알고 쓴 뜻)."],
+["o26","11","1997년 보라매병원 사건: 뇌수술 후 회복 가능성이 있던 환자를 보호자가 치료비 부담을 이유로 퇴원시켜 달라고 했고, 의사가 퇴원을 허용해 인공호흡기를 뗀 뒤 환자가 숨졌다. 이 사건에서 의사는 살인방조죄가 확정됐다.","O","회복 가능한 환자의 퇴원 허용. 보호자는 살인죄."],
+["o27","11","의사가 약을 처방하고 환자가 스스로 복용하는 조력사망은 현행법상 자살방조죄다.","O","의사가 직접 투약하면 촉탁·승낙 살인죄. 허용 법률은 없다."],
+["o28","11","사전연명의료의향서를 써 두었다면 임종과정에서 가족이 반대해도 법적으로는 중단할 수 있다.","O","법률상 가족 동의는 필요 없다. 다만 현실에서는 이행률이 낮다."],
+["o29","12","응급환자인지는 처치 전에 확정된 진단으로만 판단한다.","X","즉시 처치 없으면 중대한 위해가 생길 ‘가능성’이 기준."],
+["o30","12","응급실 진료 순서는 도착한 순서다.","X","KTAS 중증도 순."],
+["o31","12","119가 응급환자(추락 외상) 수용을 요청했는데, 병원이 외상외과 전문의가 모두 수술 중이라며 전화로 거절했다. 수술에 들어가지 않은 다른 과 전문의는 있었다. 이 거부는 정당하다.","X","대구 사건: 수용 능력은 진료과가 아닌 기관 단위로 판단."],
+["o32","12","근무 중인 응급의료종사자도 선한 사마리아인 조항으로 전면 면책된다.","X","종사자는 형사책임 감면(2027 필요적 감면). 민사책임은 남는다."],
+["o33","12","우리 법은 응급환자를 구조하지 않은 일반인을 처벌한다.","X","신고·협조 의무만 있다. 불구조죄 미입법."],
+["o34","12","119구급대는 단순 감기 환자의 출동 요청을 거절할 수 있다.","O","단 고열·호흡곤란은 제외, 종합 평가와 통보·기록이 필요."],
+["o35","12","재난 트리아지의 우선순위 기준은 법령에 정해져 있다.","X","매뉴얼과 현장 재량. 법정화가 토론 쟁점."],
+["o36","12","응급의료기관은 시설·인력이 모두 운용 중이어도 응급환자 진료를 거부할 수 없다.","X","자원 소진은 정당한 사유. 단 전화 정보만으로 선별 거절은 정당한 사유 아님."],
+["o37","12","일반인이 선의로 심폐소생술 중 갈비뼈 골절을 일으켜도 고의·중과실이 없으면 민사·형사책임이 없다.","O","선의의 응급의료 면책."],
+["o38","12","응급실 내 응급의료종사자 폭행은 형법상 폭행죄보다 무겁게 처벌된다.","O","가중처벌, 주취 감경 배제 가능. 보호법익은 다른 응급환자의 진료."],
+["o39","12","119구급차 이송에는 이송처치료가 부과된다.","X","119는 무상(2027 명문화). 이송처치료는 민간 구급차만."],
+["o40","13","입국 금지 요청 대상에는 자국민도 포함된다.","X","외국인 한정. 국민은 입국 후 검역·격리."],
+["o41","13","마스크 착용 명령 위반은 형벌이라 전과가 남는다.","X","과태료라 전과 없음. 격리 거부가 형벌."],
+["o42","13","2020년 대구 집단감염 때 방역당국이 한 교회에 전체 교인 명단을 내라고 했고, 교회는 일부를 빼고 제출해 역학조사 방해로 기소됐으나 무죄가 확정됐다. 법원이 무죄로 본 이유는 명단 누락이 정당했기 때문이다.","X","누락의 정당화가 아니라 처벌할 명확한 법률 근거가 없어 무죄(죄형법정주의)."],
+["o43","13","방역 조치를 정한 법률 조항의 위헌 여부는 대법원이 판단한다.","X","법률의 위헌 여부는 헌법재판소, 개별 처분의 위법 여부는 법원."],
+["o44","13","방역패스 집행정지 결정은 방역패스가 위법하다고 확정한 것이다.","X","본안 판결 전 처분 효력의 잠정 정지일 뿐."],
+["o45","13","소상공인 영업 제한 손실보상은 2020년 손실까지 소급해 적용됐다.","X","2021.7 개정 이후 손실부터."],
+["o46","13","예방접종 피해 국가보상을 받으려면 의료인의 과실을 증명해야 한다.","X","무과실 국가보상."],
+["o47","13","우리나라에서 필수예방접종을 하지 않은 아동은 입학을 거부할 수 있다.","X","취학 때 접종 확인만, 입학 거부 불가. 접종은 권고."],
+["o48","13","감염병환자의 격리는 신체의 자유를 제한하므로 언제나 위헌이다.","X","법률의 근거 + 과잉금지 원칙을 충족하면 허용."],
+["o49","13","식품접객업 종사자가 장티푸스에 걸리면 감염력이 사라질 때까지 업무 종사가 제한될 수 있다.","O","격리와 별개인 업무 종사의 일시 제한."],
+["o50","13","손실보상은 적법한 조치로 인한 손실을, 국가배상은 위법한 직무 집행으로 인한 손해를 대상으로 한다.","O","적법 = 특별한 희생의 보상, 위법 = 잘못에 대한 배상."],
+["o51","13","방역당국이 적법하게 수집한 확진자 정보는 모두 공개할 수 있다.","X","공개는 정보공개 조항의 범위 안에서만. 예방과 무관한 정보는 제외."],
+["o52","14","현행법상 보호의무자 입원은 보호의무자 2명과 같은 병원 전문의 1명의 진단이면 충분하다.","X","그게 헌법불합치 받은 옛 제도. 지금은 다른 기관 포함 전문의 2명 + 외부 심사."],
+["o53","14","회사는 직원의 정신건강의학과 진료 기록을 건강보험에서 조회할 수 있다.","X","진료 내역은 본인만 조회. 진료 기록은 법이 보호하는 비밀."],
+["o54","14","자의입원한 사람이 퇴원을 신청하면 지체 없이 퇴원시켜야 한다.","O","자의입원의 핵심."],
+["o55","14","정신질환이 ‘있었다’는 과거 진료 이력만으로는 차별 금지 대상이 아니다.","X","있었다는 이유로도 차별 금지."],
+["o56","14","WHO는 번아웃을 질병으로 분류했다.","X","질병이 아닌 ‘직업 현상’."],
+
+["m1","7","웰니스 제품과 의료기기를 가르는 기준은?",["사용 목적(질병의 진단·예방인가)","기계의 종류","가격과 판매 경로","측정의 정확도"],"걸음 수 기록은 웰니스, 같은 워치라도 심전도는 의료기기."],
+["m2","7","다음 중 현행법상 ‘금지’에 해당하는 것은?",["가명정보의 재식별","걸음 수 연계 보험료 할인","AI 판독 보조","가명정보의 연구 활용"],"나머지는 모두 조건부 허용."],
+["m3","7","법이 아직 정하지 않은 ‘공백’ 영역으로 분류된 것은?",["정신건강 AI 챗봇","비대면진료","비의료인의 의료행위","건강정보 수집"],"챗봇은 가이드라인 권고뿐. AI 오진 책임 기준도 공백."],
+["m4","7","비대면진료의 조건으로 틀린 것은?",["초진에도 마약류 처방이 가능하다","대면진료가 원칙이고 비대면은 보완이다","초진은 원칙적으로 같은 지역 거주자","동네 의원 중심이다"],"마약류·오남용 우려 약은 금지."],
+["m5","7","비대면진료 약 배송이 허용되는 대상이 아닌 것은?",["바빠서 약국에 갈 시간이 없는 직장인","섬·벽지 거주 환자","등록 장애인","희귀질환자"],"약 배송은 ‘필요한 사람’에게만."],
+["m6","7","AI 기본법이 보건의료 AI(고영향 AI)에 요구하는 핵심은?",["사람의 관리·감독","AI 단독 판단 허용","건강보험 자동 적용","해외 인증 의무"],"한국은 AI 판독을 ‘보조’로만 허가하고 최종 판단은 의사."],
+["m7","7","의료 AI가 쓰이기까지의 순서로 맞는 것은?",["허가(안전·성능) → 평가(임상 유용성) → 보험(비용)","보험 → 허가 → 평가","평가 → 보험 → 허가","허가 → 보험 → 평가"],"허가받은 AI 대부분이 아직 보험 미적용."],
+["m8","7","수업에서 다룬 디지털 의료의 다섯 가지 위험이 아닌 것은?",["의료비 절감","과신(자동화 편향)","편향","격차"],"과신·편향·정보 유출·가짜 정보·격차."],
+["m9","7","7주차 ‘허용을 판단하는 네 가지 질문’에 해당하지 않는 것은?",["시장성","편익","책임","정보와 자율"],"편익·위험·책임·정보와 자율."],
+["m10","7","AI가 판독을 틀렸을 때 현재 책임의 기본값은?",["최종 판단한 의사·병원","AI 제조사","환자 본인","건강보험공단"],"제조사의 소프트웨어 결함 책임은 아직 불분명."],
+["m11","10","민법에서 사람이 권리능력을 갖는 시점에 대한 통설은?",["전부노출설","진통설","독립호흡설","수정설"],"형법은 분만개시(진통)설. 목적에 따라 기준이 다르다."],
+["m12","10","태아의 권리에 대한 판례의 입장은?",["정지조건설: 살아서 태어나면 사고 당시로 소급해 취득","해제조건설: 태아인 동안에도 권리가 있다","태아는 어떤 경우에도 권리가 없다","태아는 출생 전에도 모든 권리를 가진다"],"그래서 어머니가 태아를 대신해 청구할 수 없다."],
+["m13","10","태아에게 예외적으로 권리를 인정하는 개별 규정이 아닌 것은?",["일반적인 계약 체결","손해배상","상속","유증"],"손해배상·상속·유증·인지."],
+["m14","10","2019년 낙태죄 헌법불합치 결정의 내용으로 맞는 것은?",["전면 금지와 형사처벌은 과잉이고 기준은 국회가 정하라","낙태를 전면 허용하라","낙태죄는 합헌이다","즉시 효력을 잃는 단순위헌"],"재판관 4인 헌법불합치, 3인 단순위헌, 2인 합헌. 개선입법 없이 2021.1.1 효력 상실."],
+["m15","10","2021년 이후에도 효력이 있는 것은?",["부동의낙태죄","자기낙태죄","의사 동의낙태죄","모든 낙태 처벌 조항"],"모자보건법의 허용 사유도 그대로."],
+["m16","10","임신 39주, 진통 시작 전 의료진이 태아 심박 저하를 늦게 발견해 태아가 사망했다. 옳은 것은?",["부모는 위자료를 청구할 수 있지만 업무상과실치사는 성립하지 않는다","태아 몫의 손해배상청구권이 생긴다","업무상과실치사죄가 성립한다","임산부에 대한 상해죄가 성립한다"],"진통 전이라 아직 태아, 사산이라 태아의 청구권도 없음."],
+["m17","10","출생통보제에서 의료기관의 역할은?",["출생정보를 제출한다","부모 대신 출생신고를 한다","가족관계등록부에 직접 기록한다","아무 역할이 없다"],"신고 의무는 부모, 미신고면 최고 후 법원 허가로 직권 기록."],
+["m18","10","보호출산제의 절차 순서로 맞는 것은?",["상담 → 가명 출산 → 최소 7일 숙려 → 국가 보호","가명 출산 → 즉시 입양 → 상담","상담 → 실명 출산 → 30일 숙려","출산 → 익명 보장 없이 국가 보호"],"아동은 성인이 되면 출생증서 공개 청구 가능. 산모의 익명성 대 아동의 알 권리."],
+["m19","10","생명윤리법이 규정하지 않아 ‘빈칸’으로 지적된 단계는?",["냉동배아의 이식 단계 동의","배아·난자의 매매 금지","채취 시 서면 동의","배아 보존 기간"],"이혼한 전 배우자의 냉동배아 이식 사건."],
+["m20","10","먹는 임신중지약 정부 도입 방안으로 맞는 것은?",["임신 9주 미만, 초기 2년은 병원에서 의사만 처방","약국에서 자유롭게 구입","비대면 처방 즉시 허용","법 개정 후 도입"],"법은 그대로 두고 조건을 행정 방침으로."],
+["m21","10","비혼 여성의 정자 기증 시술 문제의 구조로 맞는 것은?",["법 조항은 없고 학회 윤리지침이 부부로 제한한다","법률로 명시적으로 금지된다","법률로 명시적으로 허용된다","헌법재판소가 위헌 결정했다"],"법이 비운 자리를 전문 단체 지침이 채우는 구조."],
+["m22","11","뇌사의 법적 효과로 맞는 것은?",["장기 적출로 사망하면 사망 시각은 뇌사 판정 시각","뇌사 판정 즉시 모든 법률관계에서 사망","뇌사는 식물인간 상태와 같다","뇌사는 의사 1인이 판정한다"],"판정은 전문의 2인 + 담당의 조사 → 뇌사판정위원회 전원 찬성."],
+["m23","11","우리나라 장기기증 동의 방식은?",["옵트인 + 가족 거부권","옵트아웃","옵트아웃 + 가족 거부권 없음","국가 지정"],"본인 등록이 없으면 가족 동의로 가능, 등록해도 가족이 거부하면 불가."],
+["m24","11","1997년 보라매병원 사건: 뇌수술 후 회복 가능성이 있던 환자를, 보호자가 치료비 부담을 이유로 요구해 의사가 퇴원시켰고 인공호흡기를 떼자 환자가 숨졌다. 법원의 판단으로 맞는 것은?",["보호자 살인죄, 의사 살인방조죄","의사 무죄","보호자 무죄, 의사 살인죄","병원만 행정처분"],"이후 방어적 연명 관행이 생겼다."],
+["m25","11","2008년 김 할머니 사건: 조직검사 중 출혈로 지속적 식물상태가 된 70대 환자의 가족이 평소 뜻을 들어 인공호흡기 제거를 청구했고, 2009년 대법원이 이를 받아들였다. 대법원이 연명치료 중단을 허용한 요건은?",["회복 불가능한 사망 단계 진입 + 환자의 (추정적) 의사","가족 전원의 요구만","의료비 부담","병원 윤리위원회의 결정만"],"이후 2016 연명의료결정법 제정."],
+["m26","11","연명의료결정법의 대상 환자는?",["임종과정에 있는 환자","지속적 식물상태 환자","중증 치매 환자","모든 중환자"],"임종과정 판단은 담당의사 + 전문의 1인."],
+["m27","11","연명의료를 중단해도 계속해야 하는 것은?",["영양·물 공급과 통증 완화","인공호흡기","혈액투석","항암제 투여"],"산소의 단순 공급도 중단 불가."],
+["m28","11","환자의 뜻을 확인하는 순서로 맞는 것은?",["계획서 → 의향서 → 가족 2인 일치 진술 → 가족 전원 합의","가족 합의 → 의향서 → 계획서","의향서 → 계획서 → 의사 판단","가족 1인 진술 → 계획서"],"계획서가 의향서보다 우선."],
+["m29","11","사전연명의료의향서에 대한 설명으로 틀린 것은?",["가족이 대신 작성할 수 있다","19세 이상 누구나 건강할 때도 작성 가능","등록기관에서 작성한다","언제든 변경·철회할 수 있다"],"본인만 작성, 가족 동의도 필요 없다."],
+["m30","11","말기환자 부탁으로 의사가 직접 치사 약물을 투여했다. 현행법상 평가는?",["촉탁·승낙에 의한 살인죄","자살방조죄","연명의료 중단으로 적법","처벌 규정 없음"],"의사 처방·본인 복용(의사조력사망)은 자살방조죄."],
+["m31","11","국회입법조사처의 조력사망 입법 제언으로 맞는 것은?",["말기환자 자가 복용형부터, 별도 특별법, 그 전에 돌봄 강화","포괄형부터 즉시 도입","정신질환까지 포함","입법 불필요"],"광범위 모델은 시기상조."],
+["m32","11","의향서 등록자가 많은데도 본인 뜻대로 중단되지 않는 이유가 아닌 것은?",["법이 가족 동의를 반드시 요구해서","병원이 조회하지 않거나 가족이 모름","윤리위원회 없는 병원","호스피스 병상 부족"],"법은 가족 동의를 요구하지 않는다. 현장이 가족 반대 시 꺼릴 뿐."],
+["m33","12","응급의료법은 응급환자를 ‘즉시 응급처치를 하지 않으면 생명을 보존할 수 없거나 심신에 중대한 위해가 생길 ○○이 있는 환자’로 정의한다. ○○에 들어갈 말은?",["가능성","확정 진단","의식 상실","119 이송 여부"],"도착 시점엔 감기인지 패혈증인지 모른다."],
+["m34","12","2027.4.21 시행 개정 응급의료법에서 거부 금지 의무 주체로 추가된 것은?",["응급의료기관의 장","119 구급대원","보호자","보건소장"],"‘중단’도 금지 행위에 추가, 정당한 사유 4가지 법정화."],
+["m35","12","응급의료 거부의 정당한 사유가 아닌 것은?",["구급대원 전화 정보만으로 특정 진료과 기준에 따라 선별 거절","시설·장비·인력이 모두 운용 중","최종진료 인력이 다른 중증환자 수술 중","화재·통신 마비"],"대구 사건 판결."],
+["m36","12","2023년 대구에서 추락한 10대가 병원 여러 곳에서 수용을 거절당해 2시간 넘게 이송되다 숨졌다. 거절한 병원들에 대한 행정처분이 대법원에서 확정됐는데, 이때 병원의 수용 능력은 어떤 단위로 판단했나?",["의료기관 단위","진료과 단위","전문의 개인 단위","지역 단위"],"수술에 참여하지 않은 다른 과 전문의가 있었다."],
+["m37","12","2027년부터 선의의 응급의료 면책은 어떻게 바뀌나?",["사망 결과까지 형사책임 전면 면제","민사책임만 면제","면책 폐지","의료인만 면책"],"현행은 사망 시 임의적 감면."],
+["m38","12","근무 중인 응급의료종사자의 2027년 형사책임 규정은?",["필요적 감면(감경하거나 면제한다), 민사책임은 남음","전면 면책","감면 없음","임의적 감면 유지"],"일반인과의 차이는 업무상 주의의무의 무게."],
+["m39","12","현행법상 국민의 응급의료 관련 의무가 아닌 것은?",["응급환자 구조 의무","신고 의무","협조 의무","긴급자동차 진로 양보 의무"],"불구조죄는 미입법(프랑스·독일은 있음)."],
+["m40","12","재난 트리아지와 평시 KTAS의 기준 차이는?",["재난: 생존 가능성 순(최대 다수) / 평시: 긴급도 순(개별 최선)","둘 다 도착 순","재난: 나이 순 / 평시: 긴급도 순","재난: 사회적 역할 순 / 평시: 도착 순"],"재난 분류 기준은 법령에 없다."],
+["m41","12","응급실 폭행을 가중처벌하는 주된 보호법익은?",["다른 응급환자의 진료","의료진의 명예","병원의 재산","공공질서 일반"],"주취 감경 배제도 가능."],
+["m42","12","미수금 대지급 제도의 의의는?",["경제적 사정에 따른 차별 금지의 실효성 확보","병원 수익 보장","환자 부담 완전 면제","건강보험 대체"],"기금이 먼저 지급하고 나중에 본인·가족에게 구상."],
+["m43","12","응급구조사에 대한 설명으로 맞는 것은?",["의료인이 아니며 무면허 의료행위 금지의 법정 예외로 정해진 처치만 한다","의료인이다","모든 의료행위를 할 수 있다","업무 범위가 줄어들었다"],"2025년 14종 → 19종 확대, 구급지도의사 지도."],
+["m44","13","헌법 제37조 2항 과잉금지 원칙의 요소가 아닌 것은?",["여론의 지지","목적의 정당성","침해의 최소성","법익의 균형성"],"수단의 적합성까지 4요소."],
+["m45","13","1907년 미국에서 증상 없는 장티푸스 보균자인 요리사가 두 차례에 걸쳐 약 26년간 강제 격리됐다. 지금 우리 법은 이런 사람을 가두지 않고 감염력이 없어질 때까지 식품 다루는 일만 못 하게 한다. 이 방식이 보여 주는 원칙은?",["침해의 최소성(사람 대신 업무 제한)","법률유보 위반","목적의 부당성","전면 격리 강화"],"식품접객업 종사만 일시 제한."],
+["m46","13","2020년 대구 집단감염 때 방역당국이 한 교회에 전체 교인 명단을 내라고 요구했고, 교회는 일부를 빼고 제출해 역학조사 방해로 기소됐다. 1·2심과 대법원 모두 무죄였다. 그 이유는?",["처벌하려면 명확한 법률 근거가 필요하다(죄형법정주의)","종교의 자유가 우선해서","명단 누락이 정당해서","역학조사 자체가 위헌이어서"],"이후 2020.9 처벌 조항 신설."],
+["m47","13","격리 거부와 마스크 미착용의 제재 차이로 맞는 것은?",["격리 거부는 형벌, 마스크 미착용은 과태료","둘 다 과태료","둘 다 형벌","격리 거부는 과태료, 마스크는 형벌"],"제재의 무게 = 타인에 대한 위험의 크기."],
+["m48","13","현재 코로나19의 감염병 등급은?",["제4급(표본감시)","제1급","제2급","제3급"],"1급(2020) → 2급(2022.4) → 4급(2023.8)."],
+["m49","13","제1급 감염병의 예는?",["메르스","결핵","B형간염","인플루엔자"],"1급은 즉시 신고·음압격리."],
+["m50","13","2022년 1월 법원은 백신 접종 증명(방역패스)을 요구한 시설 중 일부에 대해 효력을 멈췄지만, 먹는 동안 마스크를 벗어야 하는 곳은 그대로 뒀다. 방역패스가 유지된 시설은?",["식당·카페","학원·독서실","대형 마트·백화점","12~18세 청소년 적용"],"먹는 동안 마스크를 벗는다는 점이 고려됐다."],
+["m51","13","감염병 정보공개 제도의 흐름으로 맞는 것은?",["2015 과소 공개 → 공개 의무화, 2020 과잉 공개 → 범위 제한","2015 과잉 공개 → 범위 제한","공개 제도는 2020년에 처음 생김","공개는 의무가 아닌 재량"],"메르스 병원 비공개 18일, 이태원 동선 과잉 공개."],
+["m52","13","국가의 위법한 직무 집행으로 생긴 손해에 대한 구제는?",["국가배상","손실보상","재난지원금","예방접종 피해보상"],"요건은 공무원의 고의·과실."],
+["m53","13","코로나19 예방접종 피해보상 특별법의 핵심은?",["시간적 개연성이 있으면 인과관계 추정(증명 부담 이동)","의료인 과실 증명 필요","보상 폐지","이상반응 = 부작용으로 간주"],"이상반응은 접종 후 모든 증상, 부작용과 다르다."],
+["m54","13","우리나라 예방접종 정책의 성격은?",["권고 + 무료 접종 + 피해보상","개인 의무 + 미접종 벌금","취학 거부로 강제","전면 자율, 보상 없음"],"지자체에 실시 의무가 있을 뿐."],
+["m55","13","적법한 영업 제한 손실을 보상할지 판단하는 쟁점 개념 짝은?",["사회적 제약 대 특별한 희생","고의 대 과실","위헌 대 합헌","형벌 대 과태료"],"특별한 희생이면 공동체가 분담."],
+["m56","14","본인의 뜻에서 가장 먼 입원 경로로, 의사와 경찰관 동의로 3일 이내 하는 것은?",["응급입원","자의입원","동의입원","보호의무자 입원"],"급박한 상황에 한정."],
+["m57","14","2016년 헌법재판소가 헌법불합치 결정한 옛 보호입원 요건은?",["보호의무자 2명 동의 + 전문의 1명 진단","전문의 2명 일치 + 외부 심사","본인 신청","시장·군수·구청장 결정"],"신체의 자유 침해, 재판관 전원일치."],
+["m58","14","헌법불합치 결정의 의미는?",["위헌이지만 국회가 고칠 때까지 효력을 유지한다","합헌이다","즉시 무효가 된다","법원이 대신 법을 만든다"],"낙태죄 결정도 같은 형식."],
+["m59","14","현행 보호의무자 입원의 외부 심사 기구는?",["입원적합성심사위원회","국가인권위원회","보건소","가정법원"],"입원 1개월 안에 적합 여부 통지."],
+["m60","14","성년후견에서 가정법원 허가가 필요한 것은?",["치료 목적의 정신병원 격리","간단한 외래 진료 동의","식단 선택","면회 일정"],"생명·중대한 장애 위험 의료행위도 허가 필요."],
+["m61","14","UN 장애인권리협약이 말하는 의사결정의 방향은?",["대신 결정에서 결정을 돕기(지원된 의사결정)로","가족 결정 강화","의사 결정 강화","국가 결정 강화"],"법 앞에 동등한 사람으로 인정."],
+["m62","14","이탈리아 바살리아법(1978)의 핵심은?",["정신병원 신규 입원 중단과 지역사회 중심 치료","강제 입원 확대","정신병원 신설","입원 기준 완화"],"트리에스테 모델."],
+["m63","14","정신질환 결격사유에 대한 인권위 권고 방향은?",["진단명이 아니라 업무 수행 능력의 개별 평가","전면 유지","전면 확대","진단명 기준 강화"],"비례의 원칙."],
+["m64","14","업무로 생긴 정신질병에 대한 설명으로 맞는 것은?",["고객 폭언 등으로 생긴 적응장애·우울도 업무상 재해가 될 수 있다","정신질병은 산재가 될 수 없다","PTSD만 인정된다","자해는 어떤 경우에도 재해가 아니다"],"업무상 정신질병으로 인식 능력이 떨어진 상태의 자해도 재해로 볼 수 있다."],
+
+["s1","S","정책 판정형 서술형 답안의 첫 문장으로 가장 좋은 것은?",["“이 제도는 조건부 허용이 타당하다.”처럼 판정부터 밝힌다","제도의 역사를 길게 소개한다","해외 사례부터 나열한다","결론은 마지막에만 쓴다"],"6단계: 판정 → 충돌 가치 → 네 가지 질문 → 조건 2개 → 반론과 재반박 → 결론."],
+["s2","S","‘조건부 허용’으로 판정했을 때 반드시 함께 써야 하는 것은?",["조건 2개 이상","금지의 근거","해외 입법례 3개","통계 수치"],"금지로 판정하면 금지의 근거."],
+["s3","S","10주차 이후 ‘네 가지 질문’의 구성으로 맞는 것은?",["생명 보호 · 자기결정 · 안전과 현실 · 제도와 책임","편익 · 비용 · 효율 · 형평","합법성 · 정당성 · 효율성 · 실효성","찬성 · 반대 · 중립 · 보류"],"10주차 슬라이드 제목이 ‘오늘 토론과 기말시험의 틀’."],
+["s4","S","채점에서 점수를 높이는 문장으로 가장 적절한 것은?",["“반대 측은 ~라고 할 수 있다. 이 우려는 타당하므로 ~라는 조건으로 보완한다.”","“반대 의견은 틀렸다.”","“모든 사람이 찬성할 것이다.”","“법 조문 제○조에 따라 당연하다.”"],"반대 논거까지 검토한 답안을 높게 평가(1주차 OT)."],
+["s5","S","말기환자 조력사망을 조건부 허용할 때 조건으로 적절하지 않은 것은?",["가족이 동의하면 비말기 환자에게도 허용","의사 2인 이상 판단과 독립 심사","숙려 기간 뒤 재확인","호스피스 접근을 먼저 보장"],"범위 확대(미끄러운 경사)가 반대 측의 핵심 우려."],
+["s6","S","조력사망 반대·신중 측의 논거가 아닌 것은?",["완화되지 않는 고통 속의 자기결정권","취약계층의 떠밀린 선택","치매·정신질환으로 번지는 미끄러운 경사","의사의 역할 변화"],"자기결정권은 찬성 측 논거."],
+["s7","S","옵트아웃 장기기증에 대한 반대 논거로 가장 적절한 것은?",["‘침묵’을 동의로 볼 수 있는가, 제도를 모르는 사람의 정보 격차","기증 대기 중 사망이 많다","스페인의 기증률이 높다","뇌사 판정이 엄격하다"],"9조는 ‘알고도 반대하지 않은 침묵’만 동의로 보는 조건으로 보완."],
+["s8","S","확진자 동선을 넓게 공개하는 데 반대하는 근거로 가장 적절한 것은?",["사생활 노출로 검사를 기피하게 되어 오히려 방역을 방해한다","국민의 알 권리가 중요하다","메르스 때 병원 비공개가 문제였다","정보공개는 법적 의무다"],"2020 이태원 사례 → 익명검사 도입."],
+["s9","S","영업 제한 손실보상 의무화에 대한 반대 측 논거로 가장 적절한 것은?",["영업 제한은 재산권에 내재한 사회적 제약이고 재정 부담이 크다","특별한 희생은 공동체가 분담해야 한다","재난지원금은 기준이 불분명하다","소상공인법에 이미 근거가 있다"],"찬성 측은 ‘특별한 희생’ 논리."],
+["s10","S","구조 의무(불구조죄) 입법에 반대하는 근거로 가장 적절한 것은?",["전문 지식 없는 무리한 구조의 위험, 처벌보다 면책·교육·AED 보급이 효과적","일반인 CPR 시행률이 낮다","프랑스·독일에 이미 있다","골든타임이 중요하다"],"2027 전면 면책 효과를 먼저 보자는 논리."],
+["s11","S","비대면 초진을 ‘금지’로 판정하는 측의 핵심 근거는?",["촉진·청진이 불가능해 오진 위험이 크다","야간·지방 환자의 접근성","처방 일수 제한으로 관리 가능","환자의 진료 방식 선택권"],"나머지는 조건부 허용 측 근거."],
+["s12","S","“가명처리로는 재식별을 못 막는다”는 반론에 대한 9조(진료기록 AI 학습)의 재반박은?",["인증제·재식별 위험 평가·접근 통제 조건으로 관리하고, 금지하면 관리 밖에서 쓰여 위험이 더 커진다","가명처리는 완벽하다","재식별은 법으로 허용된다","환자 동의를 받으면 문제없다"],"“막으면 음지, 허용하고 양지에서 관리.”"],
+["s13","S","상황실·119 이송병원 지정 수용 의무에 반대하는 핵심 근거는?",["배후진료(수술·중환자실) 없이 받아 봐야 다시 전원해야 한다","골든타임이 중요하다","뺑뺑이를 막아야 한다","의료진 형사책임이 면제된다"],"수용 의무와 최종진료 역량은 별개."],
+["s14","S","‘치매와 사전 의향’ 토론에서 부딪치는 축은?",["건강할 때 쓴 의향서 대 지금의 ‘살고 싶다’는 표현","가족 대 의사","비용 대 효율","국가 대 지자체"],"자기결정의 시점 문제."],
+["s15","S","학원 심야 교습 추가 제한에 반대하는 근거로 9조가 든 것은?",["개인 과외·온라인으로 새서 실효성이 낮고, 현행 규제로도 학원의 붙잡아 두기와 과열 경쟁은 막힌다","학생 수면은 중요하지 않다","헌법재판소가 위헌이라 했다","서울은 이미 자정까지 허용된다"],"9조 입장은 현행 유지. 근본 해법은 입시 경쟁 완화."],
+["s16","S","“수집할 근거가 있다고 공개할 근거까지 있는 것은 아니다”를 쓰기 가장 좋은 주제는?",["확진자 동선 공개","조력사망","대리모","응급실 폭행"],"수집 = 방역당국의 역학조사, 공개 = 국민의 감염 예방."],
+["s17","S","손실보상과 국가배상을 가르는 핵심 기준은?",["국가의 조치가 적법했나 위법했나","피해 금액의 크기","피해자의 직업","조치를 한 기관의 종류"],"적법 + 특별한 희생 = 손실보상, 위법(고의·과실) = 국가배상."],
+["s18","S","연명의료계획서와 사전연명의료의향서의 차이로 맞는 것은?",["계획서는 말기·임종과정 환자가 의료기관에서 담당의사와, 의향서는 19세 이상 누구나 등록기관에서 작성","둘 다 가족이 작성 가능","의향서가 계획서보다 우선","계획서는 건강할 때 쓴다"],"계획서가 우선."],
+["s19","S","‘가족 없는 환자의 연명의료를 윤리위원회가 결정’ 토론에서 부딪치는 축은?",["무연고자의 존엄한 임종 대 제3자가 정하는 죽음","비용 대 효율","의사 대 간호사","국가 대 보험사"],"본인 문서도 가족도 없으면 지금은 중단할 길이 없다."],
+["s20","S","서술형에서 ‘같은 기술이라도 나라마다 허용 범위가 다르다(차이는 조건의 차이)’는 근거로 쓸 수 있는 수업 사실은?",["한국은 AI 판독을 보조까지만, 유럽은 ‘정상’ 흉부 X선의 AI 단독 판독까지 허용","미국 연방대법원이 낙태 허용 여부를 각 주에 맡긴 판결","보호자 요구로 환자를 퇴원시킨 의사가 처벌된 사건","증상 없는 보균자를 26년간 격리한 사건"],"차이는 조건의 차이."]
+];
+
+const KEY="mlaw-final-srs-v1", IV=[0,3,15,60,240,1440]; // 분: 박스별 다음 복습 간격
+const MS=6e4, SET=12;
+let S={}, db=null, uid=null, wk="all", mode="smart", run=null, saveT=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const items=Q.map(([id,w,q,o,e])=>({id,w,q,e,ox:typeof o==="string",o:typeof o==="string"?["O","X"]:o,a:typeof o==="string"?(o==="O"?0:1):0}));
+const byId=Object.fromEntries(items.map(x=>[x.id,x]));
+
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(db&&uid){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;db.doc("data/users/"+uid+"/srs/state").set({s:JSON.stringify(S)}).catch(()=>{})},1500)}
+}
+const RK=KEY+"-run";
+function saveRun(){try{run?localStorage.setItem(RK,JSON.stringify({run,wk,mode})):localStorage.removeItem(RK)}catch(e){}}
+function flush(){saveRun();if(db&&uid&&saveT){clearTimeout(saveT);saveT=null;db.doc("data/users/"+uid+"/srs/state").set({s:JSON.stringify(S)}).catch(()=>{})}}
+addEventListener("pagehide",flush);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
+function merge(o){
+  for(const k in o){if(!S[k]||(o[k].t||0)>(S[k].t||0))S[k]=o[k]}
+}
+const st=id=>S[id]||null;
+const mastered=x=>{const s=st(x.id);return s&&s.b>=4};
+const due=(x,n)=>{const s=st(x.id);return s&&s.b<4&&s.d<=n};
+const pool=()=>items.filter(x=>wk==="all"||x.w===wk);
+
+function stats(){
+  const n=Date.now(),p=pool();
+  $("sNew").textContent=p.filter(x=>!st(x.id)).length;
+  $("sDue").textContent=p.filter(x=>due(x,n)).length;
+  $("sDone").textContent=p.filter(mastered).length;
+  $("rows").innerHTML=Object.keys(W).map(w=>{
+    const a=items.filter(x=>x.w===w),t=a.length;
+    const m=a.filter(mastered).length,bad=a.filter(x=>{const s=st(x.id);return s&&s.b<=1&&s.wr>0}).length;
+    const l=a.filter(x=>{const s=st(x.id);return s&&s.b<4}).length-bad;
+    const pc=v=>(v/t*100).toFixed(1)+"%";
+    return `<div class="row"><span>${esc(W[w])}</span><div class="bar"><i class="m" style="width:${pc(m)}"></i><i class="l" style="width:${pc(l)}"></i><i class="bd" style="width:${pc(bad)}"></i></div><small>${m}/${t}</small></div>`}).join("");
+  const c=build(true).length;
+  $("start").disabled=!c;
+  $("start").textContent=c?`시작하기 · ${c}문제`:(mode==="wrong"?"틀린 문제가 없어요":"이 범위는 다 익혔어요");
+}
+function chips(){
+  $("weeks").innerHTML=[["all","전체"],...Object.entries(W)].map(([k,v])=>`<button class="chip" data-w="${k}" aria-pressed="${wk===k}">${esc(v)}</button>`).join("");
+  $("modes").innerHTML=[["smart","추천(복습 + 새 문제)"],["wrong","틀린 문제만"],["all","익힌 것까지 전부 훑기"]].map(([k,v])=>`<button class="chip" data-m="${k}" aria-pressed="${mode===k}">${v}</button>`).join("");
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function build(count){
+  const n=Date.now(),p=pool();
+  if(mode==="wrong")return shuffle(p.filter(x=>{const s=st(x.id);return s&&s.wr>0&&s.b<4})).slice(0,SET);
+  if(mode==="all")return shuffle(p.slice()).slice(0,SET);
+  const d=p.filter(x=>due(x,n)).sort((a,b)=>st(a.id).d-st(b.id).d);
+  const nw=shuffle(p.filter(x=>!st(x.id)));
+  let q=d.slice(0,SET);
+  if(q.length<SET)q=q.concat(nw.slice(0,SET-q.length));
+  if(!q.length&&!count){q=p.filter(x=>!mastered(x)).sort((a,b)=>st(a.id).d-st(b.id).d).slice(0,SET)}
+  if(!q.length&&count)q=p.filter(x=>!mastered(x));
+  return shuffle(q);
+}
+function show(id){for(const s of["home","quiz","end"])$(s).hidden=s!==id;window.scrollTo(0,0)}
+function start(){
+  const q=build(false);if(!q.length)return;
+  run={q:q.map(x=>({id:x.id,re:false})),i:0,total:q.length,done:0,ok:0,miss:[],ans:false,ord:null};
+  show("quiz");ask();saveRun();
+}
+function ask(){
+  const c=run.q[run.i],x=byId[c.id];
+  run.ans=false;
+  run.ord=x.ox?[0,1]:shuffle([0,1,2,3].slice(0,x.o.length));
+  $("qtag").textContent=W[x.w];$("qagain").hidden=!c.re;
+  $("qtext").textContent=x.q;
+  $("opts").className="opts"+(x.ox?" ox":"");
+  $("opts").innerHTML=run.ord.map((k,i)=>`<button class="opt" data-k="${k}"><span class="k">${i+1}</span><span>${esc(x.o[k])}</span></button>`).join("");
+  $("fb").className="fb";
+  $("pbar").style.width=(run.done/run.total*100)+"%";
+}
+function answer(k){
+  if(run.ans)return;run.ans=true;
+  const c=run.q[run.i],x=byId[c.id],ok=k===x.a,n=Date.now();
+  for(const b of $("opts").children){b.disabled=true;const bk=+b.dataset.k;if(bk===x.a)b.classList.add("ok");else if(bk===k)b.classList.add("bad")}
+  const s=S[x.id]||{b:0,d:0,r:0,wr:0,t:0};
+  if(ok){ if(!c.re)s.b=Math.min(5,s.b+1); else s.b=Math.max(s.b,1); s.r++ }
+  else { s.b=1; s.wr++; if(!run.miss.includes(x.id))run.miss.push(x.id) }
+  s.d=n+IV[s.b]*MS; s.t=n; S[x.id]=s; save();
+  if(ok){run.done++; if(!c.re)run.ok++}
+  else{ const at=Math.min(run.q.length,run.i+4); run.q.splice(at,0,{id:x.id,re:true}) }
+  run.i++;saveRun();run.i--;
+  $("fb").className="fb on "+(ok?"ok":"bad");
+  $("fbh").textContent=ok?(c.re?"이번엔 맞았어요":"정답"):"오답 · 몇 문제 뒤에 다시 나와요";
+  $("fbp").textContent=(ok?"":"정답: "+x.o[x.a]+". ")+x.e;
+  $("pbar").style.width=(run.done/run.total*100)+"%";
+  $("next").focus({preventScroll:true});
+}
+function next(){
+  run.i++;
+  if(run.i>=run.q.length)return end();
+  ask();saveRun();window.scrollTo(0,0);
+}
+function end(){
+  show("end");
+  $("eScore").textContent=`${run.ok}/${run.total}`;
+  $("eMsg").textContent=run.miss.length?"한 번에 맞힌 문제 수예요. 틀린 문제는 3분 뒤부터 다시 복습 대상이 됩니다.":"전부 한 번에 맞혔어요.";
+  $("eMiss").innerHTML=run.miss.length?"<h2>이번에 틀린 문제</h2><ul>"+run.miss.map(id=>{const x=byId[id];return `<li>${esc(x.q)} <b>→ ${esc(x.o[x.a])}</b></li>`}).join("")+"</ul>":"";
+  run=null;saveRun();
+}
+function home(){run=null;saveRun();show("home");chips();stats()}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.w){wk=t.dataset.w;chips();stats()}
+  else if(t.dataset.m){mode=t.dataset.m;chips();stats()}
+  else if(t.dataset.k!==undefined&&run)answer(+t.dataset.k);
+  else if(t.id==="start"||t.id==="more"){start()}
+  else if(t.id==="next")next();
+  else if(t.id==="quit"||t.id==="home2")home();
+  else if(t.id==="reset")$("conf").classList.add("on");
+  else if(t.id==="no")$("conf").classList.remove("on");
+  else if(t.id==="yes"){S={};save();$("conf").classList.remove("on");stats()}
+});
+document.addEventListener("keydown",e=>{
+  if(!run||$("quiz").hidden)return;
+  if(!run.ans){
+    const ox=byId[run.q[run.i].id].ox;let i=-1;
+    if(/^[1-4]$/.test(e.key))i=+e.key-1;
+    else if(ox&&/^[oO]$/.test(e.key))i=0;else if(ox&&/^[xX]$/.test(e.key))i=1;
+    if(i>=0&&i<run.ord.length){e.preventDefault();answer(run.ord[i])}
+  }else if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}
+});
+
+chips();stats();
+try{const r=JSON.parse(localStorage.getItem(RK)||"null");
+  if(r&&r.run&&r.run.q&&byId[r.run.q[0]?.id]){wk=r.wk||"all";mode=r.mode||"smart";run=r.run;run.ans=false;
+    if(run.i>=run.q.length)end();else{chips();show("quiz");ask()}}}catch(e){}
+setInterval(()=>{if(!$("home").hidden)stats()},30000);
+
+(async()=>{
+  try{
+    if(!window.claude?.use)return;
+    const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    const snap=await d.doc("data/users/"+id+"/srs/state").get();
+    db=d;uid=id;
+    if(snap.exists){try{merge(JSON.parse(snap.data().s||"{}"))}catch(e){}}
+    save();
+    $("saveNote").textContent="한 번에 12문제씩 나옵니다. 키보드: 1~4(OX는 O/X)로 고르고 Enter로 다음. 기록은 계정에 저장돼서 다른 기기에서도 이어집니다.";
+    if(!$("home").hidden)stats();
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
